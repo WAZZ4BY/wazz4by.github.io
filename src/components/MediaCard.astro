@@ -285,10 +285,10 @@ const kinescopeSrc = as === 'kinescope' ? kinescopeEmbedUrl(src) : null;
     transform: translate3d(-9999px, -9999px, 0);
     padding: 0;
     margin: 0;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1;
+    font-family: var(--font-suisse);
+    font-size: var(--size-card-title);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-solid);
     opacity: 0;
     transition: opacity 0.12s ease;
     pointer-events: none;
@@ -316,9 +316,9 @@ const kinescopeSrc = as === 'kinescope' ? kinescopeEmbedUrl(src) : null;
   .media-card__caption {
     margin: 0;
     color: #111;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    line-height: 1.2;
+    font-family: var(--font-suisse);
+    font-size: var(--size-card-caption);
+    line-height: var(--leading-compact);
     word-break: break-word;
   }
 

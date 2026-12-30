@@ -250,16 +250,16 @@ function getKinescopeEmbedUrl(raw: string): string {
   }
 
   :global(.research-card__audio-icon) {
-    font-size: 28px;
-    line-height: 1;
+    font-size: var(--size-research-audio);
+    line-height: var(--leading-solid);
     opacity: 0.9;
   }
 
   :global(.research-card__audio-label) {
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.2;
+    font-family: var(--font-suisse);
+    font-size: var(--size-research-detail);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-compact);
     text-align: center;
     max-width: 100%;
     overflow: hidden;
@@ -285,10 +285,10 @@ function getKinescopeEmbedUrl(raw: string): string {
   :global(.research-lightbox__label),
   :global(.research-lightbox__value),
   :global(.research-lightbox__text) {
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1.2;
+    font-family: var(--font-suisse);
+    font-size: var(--size-research-title);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-compact);
     color: #000;
   }
 
@@ -314,10 +314,10 @@ function getKinescopeEmbedUrl(raw: string): string {
     gap: 0.35rem;
   }
   :global(.research-lightbox__links a) {
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.2;
+    font-family: var(--font-suisse);
+    font-size: var(--size-research-date);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-compact);
     color: #B29893;
     text-decoration: none;
     word-break: break-word;
@@ -328,11 +328,11 @@ function getKinescopeEmbedUrl(raw: string): string {
 
   @media (max-width: 1280px) {
     :global(.research-lightbox__text) {
-      font-size: 14pt;
+      font-size: var(--size-research-title-mobile);
     }
 
     :global(.research-lightbox__links a) {
-      font-size: 14pt;
+      font-size: var(--size-research-title-mobile);
     }
   }
 
@@ -373,11 +373,11 @@ function getKinescopeEmbedUrl(raw: string): string {
 
     :global(.research-lightbox__label),
     :global(.research-lightbox__value) {
-      font-size: 14px;
+      font-size: var(--size-research-detail);
     }
 
     :global(.research-lightbox__text) {
-      font-size: 14pt;
+      font-size: var(--size-research-title-mobile);
     }
 
     :global(.research-lightbox__copy) {
@@ -457,10 +457,10 @@ function getKinescopeEmbedUrl(raw: string): string {
 
     :global(.research-lightbox__close-label) {
       display: inline;
-      font-family: 'SuisseIntl', sans-serif;
-      font-size: 14px;
+      font-family: var(--font-suisse);
+      font-size: var(--size-research-detail);
       font-weight: normal;
-      line-height: 1.2;
+      line-height: var(--leading-compact);
       color: #ffffff;
       text-align: right;
     }

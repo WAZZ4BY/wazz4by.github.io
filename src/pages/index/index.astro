@@ -1,4 +1,5 @@
 ---
+import SiteFooter from '../../components/SiteFooter.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InnerPageHeader from '../../components/InnerPageHeader.astro';
 import IndexListRow from '../../components/IndexListRow.astro';
@@ -106,10 +107,7 @@ function rowProps(p: Project) {
           <img id="indexListPreviewImg" alt="" />
         </div>
       </div>
-      <div class="index-footer__schk"><a href="https://t.me/schtab_kvartira" target="_blank" rel="noopener noreferrer">SCHK</a></div>
-      <p class="index-footer__text">The combination of robust classical typography with a clear vision of the path and experimental visualization is a true balance between chaotic trash art and an academic approach.</p>
-      <div class="index-footer__name">Vasilii Aleev</div>
-      <div class="index-footer__links"><a href="https://www.instagram.com/wazz4by" target="_blank" rel="noopener noreferrer">Ig</a><br/><a href="https://t.me/waz4by" target="_blank" rel="noopener noreferrer">Tg</a><br/><a href="https://www.behance.net/wazz4by/" target="_blank" rel="noopener noreferrer">Be</a></div>
+      <SiteFooter />
     </div>
   </div>
   <script type="application/json" id="indexProjectMediaData" set:html={projectMediaJson} />
@@ -184,61 +182,6 @@ function rowProps(p: Project) {
     object-fit: contain;
   }
 
-  /* Футер: кол. 1 — SCHK, 7–11 — текст (4–11 на узком), 11 — имя, 12 — ссылки */
-  :global(body.page-index .index2__grid .index-footer__schk) {
-    grid-column: 1;
-    grid-row: 4;
-    margin-top: 50px;
-    margin-bottom: 30px;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: black;
-    line-height: 1;
-  }
-  :global(body.page-index .index2__grid .index-footer__schk a) {
-    color: inherit;
-    text-decoration: none;
-  }
-  :global(body.page-index .index2__grid .index-footer__text) {
-    grid-column: 7 / 11;
-    grid-row: 4;
-    margin-top: 50px;
-    margin-bottom: 30px;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: black;
-    opacity: 1;
-    line-height: 1;
-    min-width: 0;
-  }
-  :global(body.page-index .index2__grid .index-footer__name) {
-    grid-column: 11;
-    grid-row: 4;
-    margin-top: 50px;
-    margin-bottom: 30px;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    color: black;
-    line-height: 1;
-    white-space: nowrap;
-  }
-  :global(body.page-index .index2__grid .index-footer__links) {
-    grid-column: 12;
-    grid-row: 4;
-    margin-top: 50px;
-    margin-bottom: 30px;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    color: black;
-    text-align: right;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
   /* Year — кол. 1, Name на одной линии с названиями (год 24px + отступ 20), Type — кол. 7 */
   :global(body.page-index .index2__grid .index-labels-name) {
     grid-column: 1;
@@ -261,9 +204,9 @@ function rowProps(p: Project) {
 
   .name, .type, .year,
   :global(body.page-index .index-section__label) {
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
+    font-family: var(--font-suisse);
+    font-size: var(--size-index-label);
+    font-weight: var(--weight-medium);
     color: black;
     opacity: 1;
   }
@@ -275,12 +218,6 @@ function rowProps(p: Project) {
   :global(body.page-index--grouped .index2__grid .index-list-wrap) {
     grid-row: 2;
   }
-  :global(body.page-index--grouped .index2__grid .index-footer__schk),
-  :global(body.page-index--grouped .index2__grid .index-footer__text),
-  :global(body.page-index--grouped .index2__grid .index-footer__name),
-  :global(body.page-index--grouped .index2__grid .index-footer__links) {
-    grid-row: 3;
-  }
   :global(body.page-index--grouped .index-section) {
     grid-column: 1 / -1;
     display: grid;
@@ -289,7 +226,7 @@ function rowProps(p: Project) {
   }
   :global(body.page-index--grouped .index-section__label) {
     grid-column: 1 / -1;
-    line-height: 1;
+    line-height: var(--leading-solid);
     margin: 0;
   }
   :global(body.page-index--grouped .index-section--participation .index-section__label) {
@@ -391,10 +328,10 @@ function rowProps(p: Project) {
   :global(body.page-index .index-list__name-tail),
   :global(body.page-index .index-list__type),
   :global(body.page-index .index-list__year) {
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 95%;
+    font-family: var(--font-suisse);
+    font-size: var(--size-index-project);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-index);
     padding-bottom: 0;
   }
 
@@ -535,9 +472,6 @@ function rowProps(p: Project) {
       display: none !important;
     }
 
-    :global(body.page-index .index2__grid .index-footer__text) {
-      grid-column: 4 / 11;
-    }
   }
 </style>
 

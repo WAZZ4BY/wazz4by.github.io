@@ -120,29 +120,29 @@ const currentPath = pathWithoutBase.replace(/^\/+|\/+$/g, '') || '/';
   }
 
   .site-header__left a {
-    font-family: 'SuisseIntl', sans-serif;
-    font-weight: 400;
-    font-size: 16px;
+    font-family: var(--font-suisse);
+    font-weight: var(--weight-regular);
+    font-size: var(--size-header);
   }
 
   /* Home: Vasilii Aleev — 16px, 700 */
   body.is-home .site-header__left a {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: var(--size-header);
+    font-weight: var(--weight-bold);
   }
 
 
   .site-header__center .nav-link {
-    font-family: 'SuisseIntl', sans-serif;
-    font-weight: 400;
-    font-size: 16px;
+    font-family: var(--font-suisse);
+    font-weight: var(--weight-regular);
+    font-size: var(--size-header);
     transition: font-family 0.2s, font-style 0.2s, font-weight 0.2s;
   }
 
   .site-header__center .nav-link--home {
-    font-family: 'SuisseIntl', sans-serif;
-    font-weight: 500;
-    font-size: 16px;
+    font-family: var(--font-suisse);
+    font-weight: var(--weight-medium);
+    font-size: var(--size-header);
     color: black;
     opacity: 0.3;
     transition: opacity 0.2s;
@@ -153,10 +153,10 @@ const currentPath = pathWithoutBase.replace(/^\/+|\/+$/g, '') || '/';
   }
 
   .site-header__center .nav-link.active {
-    font-family: 'ORG66', sans-serif;
+    font-family: var(--font-accent);
     font-style: italic;
-    font-weight: 700;
-    font-size: 16px;
+    font-weight: var(--weight-bold);
+    font-size: var(--size-header);
     opacity: 1;
   }
 
@@ -170,9 +170,9 @@ const currentPath = pathWithoutBase.replace(/^\/+|\/+$/g, '') || '/';
 
 
   .site-header__right-link {
-    font-family: 'SuisseIntl', sans-serif;
-    font-weight: 400;
-    font-size: 16px;
+    font-family: var(--font-suisse);
+    font-weight: var(--weight-regular);
+    font-size: var(--size-header);
     color: inherit;
     text-decoration: none;
     transition: opacity 0.2s;
@@ -184,8 +184,8 @@ const currentPath = pathWithoutBase.replace(/^\/+|\/+$/g, '') || '/';
 
   /* Home: SchK — 16px, 500 */
   body.is-home .site-header__right-link {
-    font-size: 16px;
-    font-weight: 500;
+    font-size: var(--size-header);
+    font-weight: var(--weight-medium);
   }
 
   @media (max-width: 768px) {

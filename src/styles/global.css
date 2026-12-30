@@ -1,49 +1,10 @@
+@import './typography.css';
+
 /* Reset & Base */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-}
-
-/* Fonts */
-@font-face {
-  font-family: 'SuisseIntl';
-  src: url('/fonts/SuisseIntl-Book.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SuisseIntl';
-  src: url('/fonts/SuisseIntl-SemiBold.otf') format('opentype');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SuisseIntl';
-  src: url('/fonts/SuisseIntl-SemiBold.otf') format('opentype');
-  font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'ORG66';
-  src: url('/fonts/ORG66.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'ORG66';
-  src: url('/fonts/ORG66.otf') format('opentype');
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
 }
 
 :root {
@@ -61,13 +22,6 @@
   --corner-control-line-gap: 4px;
   --corner-control-height: calc(var(--corner-control-line-height) * 2 + var(--corner-control-line-gap));
   --corner-control-top: calc(var(--corner-control-inset) + 5px);
-  
-  /* Typography */
-  --font-base: 'SuisseIntl', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  --font-bold: 'SuisseIntl', sans-serif;
-  --font-accent: 'ORG66', sans-serif;
-  --font-size-base: 14px;
-  --line-height-base: 1.6;
   
   /* Colors */
   --color-text: #000;
@@ -112,7 +66,7 @@ html::before {
 body {
   isolation: isolate;
   font-family: var(--font-base);
-  font-size: 1rem;
+  font-size: var(--size-body);
   line-height: var(--line-height-base);
   color: var(--color-text);
   background-color: var(--page-bg);
@@ -223,8 +177,8 @@ body.is-home {
   gap: 0 var(--grid-gutter);
   background: transparent;
   padding: 30px var(--grid-margin) 12px;
-  font-family: 'SuisseIntl', sans-serif;
-  font-size: 14px;
+  font-family: var(--font-suisse);
+  font-size: var(--size-navigation);
   font-weight: normal;
   color: white;
   mix-blend-mode: difference;
@@ -262,11 +216,11 @@ body.is-home {
   appearance: none;
   -webkit-appearance: none;
   color: rgba(255, 255, 255, 0.3);
-  line-height: 0.9;
+  line-height: var(--leading-control);
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-display);
   white-space: nowrap;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
@@ -333,21 +287,21 @@ body.page-info .inner-page {
 
 /* Typography */
 h1, h2, h3, h4, h5, h6 {
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-compact);
   margin-bottom: 1rem;
 }
 
 h1 {
-  font-size: 2.5rem;
+  font-size: var(--size-h1);
 }
 
 h2 {
-  font-size: 2rem;
+  font-size: var(--size-h2);
 }
 
 h3 {
-  font-size: 1.5rem;
+  font-size: var(--size-h3);
 }
 
 p {
@@ -361,7 +315,7 @@ a {
 
 /* Active links use ORG66 font (except Vasilii Aleev which uses SuisseIntl-Bold) */
 a.active {
-  font-family: var(--font-accent, 'ORG66', sans-serif);
+  font-family: var(--font-accent);
   font-weight: normal;
 }
 
@@ -448,8 +402,8 @@ body.page-index .site-header__right {
 body.page-index .site-header__left a,
 body.page-index .site-header__center .nav-link,
 body.page-index .site-header__right-link {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--size-header);
+  font-weight: var(--weight-medium);
 }
 
 body.page-index .site-header__center .nav-separator {
@@ -495,21 +449,21 @@ body.is-inner .works-page {
   display: flex;
   align-items: center;
   gap: 0;
-  font-size: 24px;
+  font-size: var(--size-index-toggle);
   opacity: 0.5;
 }
 
 .view-toggle__label {
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 24px;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-index-toggle);
 }
 
 .view-toggle__btn {
   transition: opacity 0.2s;
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 24px;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-index-toggle);
 }
 
 .view-toggle__btn:hover {
@@ -517,16 +471,16 @@ body.is-inner .works-page {
 }
 
 .view-toggle__btn.active {
-  font-family: 'ORG66', sans-serif;
+  font-family: var(--font-accent);
   font-style: italic;
-  font-weight: 700;
-  font-size: 24px;
+  font-weight: var(--weight-bold);
+  font-size: var(--size-index-toggle);
 }
 
 .view-toggle__separator {
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 24px;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-index-toggle);
 }
 
 /* Works page grid layout */
@@ -551,10 +505,10 @@ body.is-inner .works-page {
   transform: translateX(-50%);
   width: 333px;
   text-align: center;
-  font-family: 'ORG66', sans-serif;
+  font-family: var(--font-accent);
   font-style: italic;
-  font-weight: 700;
-  font-size: 24px;
+  font-weight: var(--weight-bold);
+  font-size: var(--size-index-toggle);
   opacity: 0.5;
   color: black;
 }
@@ -628,10 +582,10 @@ body.is-inner .works-page {
   grid-template-columns: repeat(9, 1fr);
   gap: 0 var(--grid-gutter);
   margin-bottom: 15px;
-  font-family: 'ORG66', sans-serif;
+  font-family: var(--font-accent);
   font-style: italic;
-  font-weight: 700;
-  font-size: 16px;
+  font-weight: var(--weight-bold);
+  font-size: var(--size-header);
 }
 
 .index-list__header .col-project { grid-column: 1 / span 5; }
@@ -643,9 +597,9 @@ body.is-inner .works-page {
   grid-template-columns: repeat(9, 1fr);
   gap: 0 var(--grid-gutter);
   margin-bottom: 15px;
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 28px;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-index-row);
   color: #696969;
   text-decoration: none;
   transition: color 0.2s;
@@ -702,10 +656,10 @@ body.is-inner .works-page {
   grid-row: 1;
   min-width: 0;
   overflow-wrap: break-word;
-  font-family: 'SuisseIntl', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
+  font-family: var(--font-suisse);
+  font-size: var(--size-navigation);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-compact);
   color: #000;
   z-index: 1;
 }
@@ -778,9 +732,9 @@ body.is-inner .works-page {
 
 .me-page__intro {
   text-align: center;
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-header);
   margin-top: 530px;
   margin-bottom: 457px;
 }
@@ -794,10 +748,10 @@ body.is-inner .works-page {
 
 .me-page__social {
   grid-column: 1 / span 3;
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 1.8;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-header);
+  line-height: var(--leading-social);
 }
 
 .me-page__social a {
@@ -813,17 +767,17 @@ body.is-inner .works-page {
 .me-page__email {
   grid-column: 4 / span 3;
   text-align: center;
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-header);
 }
 
 .me-page__handle {
   grid-column: 7 / span 3;
   text-align: right;
-  font-family: 'SuisseIntl', sans-serif;
-  font-weight: 400;
-  font-size: 16px;
+  font-family: var(--font-suisse);
+  font-weight: var(--weight-regular);
+  font-size: var(--size-header);
 }
 
 /* Responsive */
@@ -964,14 +918,14 @@ body.is-inner .works-page {
   }
   
   h1 {
-    font-size: 2rem;
+    font-size: var(--size-h1-mobile);
   }
   
   h2 {
-    font-size: 1.75rem;
+    font-size: var(--size-h2-mobile);
   }
   
   h3 {
-    font-size: 1.25rem;
+    font-size: var(--size-h3-mobile);
   }
 }

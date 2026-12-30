@@ -1,4 +1,5 @@
 ---
+import SiteFooter from '../../components/SiteFooter.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InnerPageHeader from '../../components/InnerPageHeader.astro';
 import ProjectVideoBlock from '../../components/ProjectVideoBlock.astro';
@@ -21,6 +22,7 @@ const { project } = Astro.props;
 const blocks = getContentBlocks(project);
 const firstImageOrVideoIndex = blocks.findIndex((b) => b.type === 'image' || b.type === 'video');
 const metaInsertIndex = firstImageOrVideoIndex >= 0 ? firstImageOrVideoIndex + 1 : 0;
+const isConcept = project.indexGroup !== 'participation';
 const typeWords = (project.type || '—').split(',').map((s) => s.trim()).filter(Boolean);
 const creditsRows = (project.creditsList && project.creditsList.length > 0
   ? project.creditsList
@@ -62,83 +64,60 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
         <InnerPageHeader activePage="project" />
         <h1 class="project-title">{project.title}</h1>
         <div class="project-page__content">
-          {blocks.map((block, index) => {
-            if (index === metaInsertIndex) {
-              return (
-                <>
-                  <div class="content-block content-block--meta">
-                    <span class="project-meta__label">Type</span>
-                    <div class="project-meta__value-list">
-                      {typeWords.length ? typeWords.map((word) => <span class="project-meta__value-line">{word}</span>) : <span class="project-meta__value-line">—</span>}
-                    </div>
-                    <span class="project-meta__label project-meta__label--year">Year</span>
-                    <div class="project-meta__value-list project-meta__value-list--year">
-                      <span class="project-meta__value-line">{project.year || '—'}</span>
-                    </div>
+          {blocks.map((block, index) => (
+            <>
+              {index === metaInsertIndex && (
+                <div class="content-block content-block--meta">
+                  <span class="project-meta__label">Type</span>
+                  <div class="project-meta__types">
+                    {(typeWords.length ? typeWords : ['—']).map((word, i) => (
+                      <span class="project-tag" style={`--indent: ${[0, 11, 25][i % 3]}%`}>{word}</span>
+                    ))}
                   </div>
-                  {block.type === 'image' ? (
-                    <div class="content-block content-block--image">
-                      <img src={block.src} alt={project.title} loading="lazy" />
-                    </div>
-                  ) : block.type === 'text' ? (
-                    <div class="content-block content-block--text" set:html={textBlockHtml(block.content)}></div>
-                  ) : block.type === 'split' ? (
-                    <div class="content-block content-block--split">
-                      <img src={block.left} alt={project.title} loading="lazy" />
-                      <img src={block.right} alt={project.title} loading="lazy" />
-                    </div>
-                  ) : block.type === 'video' ? (
-                    block.src ? (
-                      <ProjectVideoBlock src={block.src} playButton={block.playButton === true} />
-                    ) : (
-                      <div class="content-block content-block--video">
-                        <div class="video-wrap" set:html={block.embed} />
-                      </div>
-                    )
-                  ) : null}
-                </>
-              );
-            }
-            if (block.type === 'image') {
-              return (
+                  <span class="project-meta__label">Year</span>
+                  <div class="project-meta__year">
+                    <span class="project-tag">{project.year || '—'}</span>
+                    <span class="project-tag">{isConcept ? 'Non-Commercial' : 'Commercial'}</span>
+                  </div>
+                </div>
+              )}
+              {block.type === 'image' ? (
                 <div class="content-block content-block--image">
                   <img src={block.src} alt={project.title} loading="lazy" />
                 </div>
-              );
-            }
-            if (block.type === 'text') {
-              return (
-                <div class="content-block content-block--text" set:html={textBlockHtml(block.content)}></div>
-              );
-            }
-            if (block.type === 'split') {
-              return (
+              ) : block.type === 'text' ? (
+                <div class:list={['content-block content-block--text', { 'project-intro': index === metaInsertIndex }]}>
+                  {index === metaInsertIndex && <span class="project-tag">Idea</span>}
+                  <Fragment set:html={textBlockHtml(index === metaInsertIndex ? block.content.trimStart() : block.content)} />
+                </div>
+              ) : block.type === 'split' ? (
                 <div class="content-block content-block--split">
                   <img src={block.left} alt={project.title} loading="lazy" />
                   <img src={block.right} alt={project.title} loading="lazy" />
                 </div>
-              );
-            }
-            if (block.type === 'video') {
-              if (block.src) {
-                return <ProjectVideoBlock src={block.src} playButton={block.playButton === true} />;
-              }
-              return (
-                <div class="content-block content-block--video">
-                  <div class="video-wrap" set:html={block.embed} />
-                </div>
-              );
-            }
-            return null;
-          })}
+              ) : block.type === 'video' ? (
+                block.src ? (
+                  <ProjectVideoBlock src={block.src} playButton={block.playButton === true} />
+                ) : (
+                  <div class="content-block content-block--video">
+                    <div class="video-wrap" set:html={block.embed} />
+                  </div>
+                )
+              ) : null}
+            </>
+          ))}
           {project.awards && project.awards.length > 0 && (
             <div class="content-block content-block--awards">
-              <span class="project-meta__label">Reward</span>
-              {project.awards.map((a, i) => (
+              <h2 class="project-awards__heading">Reward</h2>
+              {project.awards.map((a) => (
                 <div class="project-awards__row">
-                  <span class="project-awards__place" style={`grid-row: ${i + 1};`}>{a.place}</span>
-                  <span class="project-awards__festival" style={`grid-row: ${i + 1};`}>{a.festival}</span>
-                  <span class="project-awards__nomination" style={`grid-row: ${i + 1};`}>{a.nomination || '—'}</span>
+                  <span class="project-awards__place">{a.place}</span>
+                  <span class="project-awards__festival">
+                    {a.festival}
+                    {a.nomination?.trim() && a.nomination.trim() !== '—' && (
+                      <span class="project-tag project-awards__nomination">{a.nomination}</span>
+                    )}
+                  </span>
                 </div>
               ))}
             </div>
@@ -165,12 +144,7 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
             </div>
           )}
         </div>
-        <div class="project-page__footer">
-          <div class="index-footer__schk"><a href="https://t.me/schtab_kvartira" target="_blank" rel="noopener noreferrer">SCHK</a></div>
-          <p class="index-footer__text">The combination of robust classical typography with a clear vision of the path and experimental visualization is a true balance between chaotic trash art and an academic approach.</p>
-          <div class="index-footer__name">Vasilii Aleev</div>
-          <div class="index-footer__links"><a href="https://www.instagram.com/wazz4by" target="_blank" rel="noopener noreferrer">Ig</a><br/><a href="https://t.me/waz4by" target="_blank" rel="noopener noreferrer">Tg</a><br/><a href="https://www.behance.net/wazz4by/" target="_blank" rel="noopener noreferrer">Be</a></div>
-        </div>
+        <SiteFooter />
       </div>
     </main>
   </div>
@@ -218,13 +192,13 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
   .project-title {
     grid-column: 1 / 7;
     grid-row: 3;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 72px;
-    font-weight: 700;
-    letter-spacing: -4px;
+    font-family: var(--font-suisse);
+    font-size: var(--size-project-title);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-project-title);
     margin-top: 290px;
     margin-bottom: 0;
-    line-height: 1;
+    line-height: var(--leading-solid);
   }
 
   .project-page__content {
@@ -240,48 +214,87 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     min-width: 0;
   }
 
-  /* Type/Year слева от первого текстового блока (или после первой картинки) */
   .content-block--meta {
-    grid-column: 1 / 4;
+    grid-column: 1 / 5;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 0 var(--grid-gutter);
+    grid-template-columns: subgrid;
     align-content: start;
-    margin-top: 50px;
-    margin-bottom: 50px;
+    align-items: start;
+    row-gap: clamp(20px, 1.51vw, 29px);
+    margin-block: 50px;
+    color: #000;
+  }
+
+  .content-block--meta .project-meta__label,
+  .content-block--text.project-intro {
+    font: var(--text-project-intro);
+    letter-spacing: var(--tracking-body);
   }
 
   .content-block--meta .project-meta__label {
     grid-column: 1;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1.2;
-    color: black;
+    line-height: var(--leading-project-meta);
   }
 
-  .content-block--meta .project-meta__value-list {
-    grid-column: 2 / 4;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1.2;
-    color: black;
+  .project-meta__types, .project-meta__year {
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: flex-start;
   }
 
-  .content-block--meta .project-meta__value-line {
-    display: block;
+  .project-meta__types { flex-direction: column; }
+  .project-meta__year { flex-wrap: wrap; gap: 8px clamp(12px, 2.08vw, 40px); }
+
+  .project-tag {
+    display: inline-block;
+    max-width: 100%;
+    padding: clamp(6px, .417vw, 8px) clamp(10px, .833vw, 16px);
+    border-radius: 60px;
+    background: rgb(0 0 0 / 5%);
+    -webkit-backdrop-filter: blur(25px);
+    backdrop-filter: blur(25px);
+    font: var(--text-project-tag);
+    letter-spacing: normal;
+    text-shadow: 0 0 6.745px rgb(255 255 255 / 45%);
+    overflow-wrap: anywhere;
   }
 
-  .content-block--meta .project-meta__label--year {
-    margin-top: 10px;
+  .project-meta__types .project-tag {
+    position: relative;
+    margin-left: var(--indent);
+    max-width: calc(100% - var(--indent));
   }
 
-  .content-block--meta .project-meta__value-list--year {
-    margin-top: 10px;
+  .project-meta__types .project-tag + .project-tag {
+    margin-top: clamp(-18px, -.94vw, -11px);
   }
 
-  /* Reward: subgrid страницы — кол. 1, 4, 7, 10 на полной ширине */
+  .project-meta__types .project-tag:hover { z-index: 1; }
+
+  .project-intro .project-tag {
+    margin-right: .4em;
+    vertical-align: middle;
+  }
+
+  :global(body.page-project--dark) .content-block--meta { color: white; }
+  :global(body.page-project--dark) .project-tag {
+    background: rgb(255 255 255 / 16%);
+    text-shadow: none;
+  }
+
+  @media (min-width: 901px) and (max-width: 1199px) {
+    .content-block--meta {
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 16px;
+    }
+  }
+
+  /* Длина соседнего списка не должна влиять на расстояние между строками. */
+  .content-block--awards,
+  .content-block--credits {
+    align-self: start;
+  }
+
   .content-block--awards {
     grid-column: 1 / 7;
     display: grid;
@@ -292,53 +305,52 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     margin-bottom: 50px;
   }
 
-  .content-block--awards .project-meta__label {
-    grid-column: 1;
-    grid-row: 1;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1.2;
+  .project-awards__heading {
+    grid-column: 1 / -1;
+    font: var(--text-section-label);
+    letter-spacing: var(--tracking-body);
+    opacity: 0.5;
+    margin: 0 0 calc(clamp(12px, 1.125vw, 22px) - 10px);
     color: black;
-  }
-
-  .project-awards__place {
-    grid-column: 2;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1.2;
-    color: black;
-    min-width: 0;
-    word-wrap: break-word;
-  }
-
-  .project-awards__festival {
-    grid-column: 3 / 5;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1.2;
-    color: black;
-    min-width: 0;
-    word-wrap: break-word;
-  }
-
-  .project-awards__nomination {
-    grid-column: 5 / 7;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    line-height: 1.2;
-    color: #B29893;
-    min-width: 0;
-    word-wrap: break-word;
-    opacity: 0;
-    transition: opacity 0.15s ease;
   }
 
   .project-awards__row {
-    display: contents;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+
+  .project-awards__place { grid-column: 1 / 3; }
+  .project-awards__festival {
+    grid-column: 3 / -1;
+    justify-self: start;
+    position: relative;
+  }
+
+  .project-awards__place,
+  .project-awards__festival {
+    font-family: var(--font-suisse);
+    font-size: var(--size-project-award);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-compact);
+    color: black;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .project-awards__nomination {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    width: max-content;
+    max-width: 35vw;
+    transform: translateY(-50%);
+    z-index: 1;
+    pointer-events: none;
+    color: #B29893;
+    opacity: 0;
+    transition: opacity 0.15s ease;
   }
 
   .project-awards__row:hover .project-awards__nomination {
@@ -357,10 +369,10 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
 
   .project-credits__role,
   .project-credits__name {
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.2;
+    font-family: var(--font-suisse);
+    font-size: var(--size-project-credit);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-compact);
     color: black;
     min-width: 0;
     word-break: break-word;
@@ -389,10 +401,10 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
   }
 
   .content-block--project-links a {
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.2;
+    font-family: var(--font-suisse);
+    font-size: var(--size-project-credit);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-compact);
     color: #B29893;
     text-decoration: none;
     word-break: break-word;
@@ -428,16 +440,16 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     grid-column: 5 / 13;
     margin-top: 50px;
     margin-bottom: 50px;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
+    font-family: var(--font-suisse);
+    font-size: var(--size-project-body);
+    font-weight: var(--weight-medium);
     color: black;
-    line-height: 1.2;
+    line-height: var(--leading-compact);
   }
 
   .content-block--text :global(p) {
     margin: 0 0 0.5em;
-    line-height: 1;
+    line-height: var(--leading-solid);
   }
 
   .content-block--text :global(p:last-child) {
@@ -493,8 +505,8 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
   }
 
   .project-description {
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: var(--size-body);
+    line-height: var(--line-height-base);
     margin-top: 2rem;
     margin-bottom: 2rem;
   }
@@ -517,66 +529,6 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     display: block;
   }
 
-  /* Футер: колонка 1 — SCHK, 7–11 — текст, 11 — имя, 12 — ссылки */
-  .project-page__footer {
-    grid-column: 1 / -1;
-    grid-row: 5;
-    display: grid;
-    grid-template-columns: subgrid;
-    margin-top: 50px;
-    margin-bottom: 30px;
-  }
-
-  :global(body.page-project .project-page__footer .index-footer__schk) {
-    grid-column: 1;
-    grid-row: 1;
-    margin: 0;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: black;
-    opacity: 1;
-    line-height: 1;
-  }
-  :global(body.page-project .project-page__footer .index-footer__schk a) {
-    color: inherit;
-    text-decoration: none;
-  }
-  :global(body.page-project .project-page__footer .index-footer__text) {
-    grid-column: 7 / 11;
-    grid-row: 1;
-    margin: 0;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: black;
-    opacity: 1;
-    line-height: 1;
-  }
-  :global(body.page-project .project-page__footer .index-footer__name) {
-    grid-column: 11;
-    grid-row: 1;
-    margin: 0;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    color: black;
-    line-height: 1;
-    white-space: nowrap;
-  }
-  :global(body.page-project .project-page__footer .index-footer__links) {
-    grid-column: 12;
-    grid-row: 1;
-    margin: 0;
-    font-family: 'SuisseIntl', sans-serif;
-    font-size: 16pt;
-    font-weight: 500;
-    color: black;
-    text-align: right;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
   /* Если фон чёрный — текст белый */
   :global(body.page-project--dark .project-page__grid .project-title) {
     color: white;
@@ -584,18 +536,10 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
   :global(body.page-project--dark .project-page__grid .content-block--text) {
     color: white;
   }
-  :global(body.page-project--dark .project-page__grid .content-block--meta .project-meta__label),
-  :global(body.page-project--dark .project-page__grid .content-block--meta .project-meta__value-list),
-  :global(body.page-project--dark .project-page__grid .content-block--meta .project-meta__value-line) {
-    color: white;
-  }
-  :global(body.page-project--dark .project-page__grid .content-block--awards .project-meta__label),
+  :global(body.page-project--dark .project-page__grid .content-block--awards .project-awards__heading),
   :global(body.page-project--dark .project-page__grid .content-block--awards .project-awards__place),
   :global(body.page-project--dark .project-page__grid .content-block--awards .project-awards__festival) {
     color: white;
-  }
-  :global(body.page-project--dark .project-page__grid .content-block--awards .project-awards__nomination) {
-    color: #B29893;
   }
   :global(body.page-project--dark .project-page__grid .content-block--credits .project-credits__role),
   :global(body.page-project--dark .project-page__grid .content-block--credits .project-credits__name) {
@@ -604,25 +548,14 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
   :global(body.page-project--dark .project-page__grid .content-block--project-links a) {
     color: #B29893;
   }
-  :global(body.page-project--dark .project-page__footer .index-footer__schk),
-  :global(body.page-project--dark .project-page__footer .index-footer__text),
-  :global(body.page-project--dark .project-page__footer .index-footer__name),
-  :global(body.page-project--dark .project-page__footer .index-footer__links) {
-    color: white;
-  }
-  :global(body.page-project--dark .project-page__footer .index-footer__schk a),
-  :global(body.page-project--dark .project-page__footer .index-footer__links a) {
-    color: inherit;
-  }
-
   @media (max-width: 1280px) {
     .project-title {
-      font-size: clamp(3rem, 7vw, 4.5rem);
-      letter-spacing: -0.03em;
+      font-size: var(--size-project-title-tablet);
+      letter-spacing: var(--tracking-display);
       margin-top: 220px;
     }
     .content-block--text {
-      font-size: 14pt;
+      font-size: var(--size-project-body-tablet);
     }
   }
 
@@ -630,26 +563,11 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     .project-title {
       margin-top: 170px;
     }
-    .content-block--meta {
-      grid-column: 1 / 5;
-    }
     .content-block--text {
       grid-column: 5 / 13;
     }
     .content-block--awards {
       grid-column: 1 / 8;
-    }
-    .content-block--awards .project-meta__label {
-      grid-column: 1;
-    }
-    .project-awards__place {
-      grid-column: 2;
-    }
-    .project-awards__festival {
-      grid-column: 3 / 5;
-    }
-    .project-awards__nomination {
-      grid-column: 5 / 8;
     }
     .content-block--credits,
     .content-block--project-links {
@@ -675,17 +593,11 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     .content-block--project-links {
       grid-column: 1 / -1;
     }
-    .content-block--awards .project-meta__label {
+    .project-awards__place {
       grid-column: 1 / 4;
     }
-    .project-awards__place {
-      grid-column: 4 / 7;
-    }
     .project-awards__festival {
-      grid-column: 7 / 10;
-    }
-    .project-awards__nomination {
-      grid-column: 10 / 13;
+      grid-column: 4 / -1;
     }
     .content-block--credits {
       grid-template-columns: subgrid;
@@ -695,6 +607,9 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     }
     .project-credits__name {
       grid-column: 4 / 11;
+    }
+    .content-block--awards + .content-block--credits .project-credits__name {
+      grid-column: 4 / -1;
     }
   }
 
@@ -710,37 +625,17 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     }
 
     .project-title {
-      font-size: clamp(2rem, 9vw, 2.75rem);
-      letter-spacing: -0.02em;
+      font-size: var(--size-project-title-mobile);
+      letter-spacing: var(--tracking-tight);
       margin-top: 90px;
     }
     .content-block--meta {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: subgrid;
-      row-gap: 10px;
-      margin-top: 32px;
-      margin-bottom: 32px;
+      margin-block: 32px 0;
     }
-    .content-block--meta .project-meta__label {
-      grid-column: 1;
-      grid-row: 1;
-      white-space: nowrap;
-    }
-    .content-block--meta .project-meta__value-list:not(.project-meta__value-list--year) {
-      grid-column: 3 / 7;
-      grid-row: 1;
-    }
-    .content-block--meta .project-meta__label--year {
-      grid-column: 1;
-      grid-row: 2;
-      margin-top: 0;
-    }
-    .content-block--meta .project-meta__value-list--year {
-      grid-column: 3 / 7;
-      grid-row: 2;
-      margin-top: 0;
-    }
+    .project-meta__types, .project-meta__year { grid-column: 3 / -1; }
+    .project-meta__year { column-gap: 12px; }
+    .project-tag { padding: 6px 10px; font-size: var(--size-project-detail-mobile); }
+    .content-block--text.project-intro { font-size: var(--size-project-intro-mobile); }
     .content-block--text,
     .content-block--image,
     .content-block--split,
@@ -755,26 +650,19 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
     }
-    .content-block--awards .project-meta__label {
-      grid-column: 1 / 3;
-    }
-    .project-awards__place {
-      grid-column: 3 / 5;
+    .project-awards__place,
+    .content-block--awards + .content-block--credits .project-credits__role {
+      grid-column: 1 / 5;
     }
     .project-awards__festival {
-      grid-column: 5 / 8;
-    }
-    .project-awards__nomination {
-      grid-column: 7 / 9;
+      grid-column: 5 / -1;
     }
     .content-block--split {
       grid-template-columns: 1fr;
     }
     .project-awards__place,
-    .project-awards__festival,
-    .project-awards__nomination,
-    .content-block--awards .project-meta__label {
-      font-size: 14px;
+    .project-awards__festival {
+      font-size: var(--size-project-detail-mobile);
     }
     .project-awards__nomination {
       display: none;
@@ -787,29 +675,14 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     .project-credits__role,
     .project-credits__name,
     .content-block--project-links a {
-      font-size: 14px;
+      font-size: var(--size-project-detail-mobile);
     }
     .project-credits__role {
       grid-column: 1 / 4;
     }
-    .project-credits__name {
+    .project-credits__name,
+    .content-block--awards + .content-block--credits .project-credits__name {
       grid-column: 5 / 9;
-    }
-    .project-page__footer {
-      margin-top: 32px;
-      margin-bottom: 32px;
-    }
-    :global(body.page-project .project-page__footer .index-footer__schk) {
-      grid-column: 1;
-    }
-    :global(body.page-project .project-page__footer .index-footer__text) {
-      grid-column: 3 / 7;
-    }
-    :global(body.page-project .project-page__footer .index-footer__name) {
-      grid-column: 7 / 8;
-    }
-    :global(body.page-project .project-page__footer .index-footer__links) {
-      grid-column: 8;
     }
   }
 </style>
