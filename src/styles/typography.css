@@ -142,7 +142,7 @@
   --size-research-title: 16pt;
   --size-research-title-mobile: 14pt;
   --text-research-caption: 600 14px/19px var(--font-base);
-  --text-research-chip: 500 14px/0.9 var(--font-base);
+  --text-research-chip: 400 14px/0.9 var(--font-ony);
   --text-research-display: 600 3.75vw/1.05 var(--font-suisse);
   --text-research-mode: 400 18px/20px var(--font-ony);
   --text-research-tag: 400 clamp(12px, .9375vw, 22px)/1.1112 var(--font-ony);
