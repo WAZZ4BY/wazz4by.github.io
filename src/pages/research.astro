@@ -220,13 +220,38 @@ const payload = researchItems.map((item, index) => {
 <style is:global>
   html:has(body.page-research) {
     background: #000;
-    scroll-snap-type: y mandatory;
-    overscroll-behavior-y: none;
-    scrollbar-width: none;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
-  html:has(body.page-research)::-webkit-scrollbar { display: none; }
-  html:has(body.page-research.rf-inner-open) { overflow: hidden; }
+  /* Keep the neighbouring slides out of Safari's translucent browser bars. */
+  .page-research .rf-stage {
+    padding: 0;
+    position: fixed;
+    inset: 0;
+    overflow: hidden auto;
+    overscroll-behavior: none;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    overflow-anchor: none;
+  }
+
+  /* Extend the snap viewport behind Safari's bars. Controls stay in the visible area. */
+  @media (max-width: 768px) {
+    .page-research:not(.rf-multi) .rf-stage {
+      --rf-top: env(safe-area-inset-top, 0px);
+      --rf-bottom: max(0px, var(--rf-screen, 100dvh) - 100dvh - var(--rf-top));
+      top: calc(-1 * var(--rf-top));
+      bottom: calc(-1 * var(--rf-bottom));
+    }
+
+    .page-research:not(.rf-multi) .rf-start {
+      bottom: calc(var(--rf-bottom) + max(2.78dvh, 16px, env(safe-area-inset-bottom)));
+    }
+  }
+
+  .rf-stage::-webkit-scrollbar { display: none; }
+  body.rf-inner-open .rf-stage { overflow: hidden; }
 
   body.page-research {
     --page-bg: #000;
@@ -237,8 +262,7 @@ const payload = researchItems.map((item, index) => {
 
   .rf-intro, .rf-slide {
     position: relative;
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -827,7 +851,7 @@ const payload = researchItems.map((item, index) => {
       color: rgb(255 255 255 / 90%);
     }
 
-    .rf-nav__close {
+    .rf-nav__close, .rf-nav__btn:enabled {
       background: var(--rf-active);
       color: white;
       text-shadow: var(--rf-glow);
@@ -875,7 +899,12 @@ const payload = researchItems.map((item, index) => {
       top: calc(var(--corner-control-inset) + var(--corner-control-logo-height) + 16px);
       bottom: auto;
     }
-    body.page-research .rf-info { bottom: max(30px, env(safe-area-inset-bottom)); }
+    body.page-research .rf-info, body.page-research .rf-nav {
+      bottom: max(30px, calc(env(safe-area-inset-bottom) + 10px));
+    }
+
+    /* Let swipes and taps through labels reach the cover. */
+    .rf-info .rf-info__chip:not(.is-link) { pointer-events: none; }
 
     .rf-mode .rf-mode__burger {
       background-color: rgb(28 28 28 / 65%);
@@ -884,16 +913,11 @@ const payload = researchItems.map((item, index) => {
     }
   }
 
-  html:has(body.rf-multi) { scroll-snap-type: none; overflow: hidden; }
-
   .rf-caption, .rf-multi .rf-intro, .rf-multi .rf-slide[inert],
   .rf-multi .rf-info, .rf-multi .rf-slide .rf-audio-play { display: none; }
 
   .rf-multi .rf-stage {
-    position: fixed;
-    inset: 0;
-    overflow-y: auto;
-    scrollbar-width: none;
+    scroll-snap-type: none;
     display: grid;
     align-content: start;
     grid-auto-rows: max-content;
@@ -1168,6 +1192,14 @@ const payload = researchItems.map((item, index) => {
     display: flex;
   }
 
+  .rf-nav button, .rf-mode button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .rf-nav button > *, .rf-mode__burger img { pointer-events: none; }
+  .rf-nav button:active, .rf-mode button:active { transform: scale(.93); }
+
   .rf-nav__btn {
     flex: 0 0 auto;
     width: 42px;
@@ -1242,7 +1274,9 @@ const payload = researchItems.map((item, index) => {
   }
 
   @media (max-width: 768px) {
+    .rf-nav__btn { width: 44px; height: 44px; }
     .rf-nav__close {
+      height: 44px;
       padding: 8px 16px;
       font-size: var(--size-research-chip-mobile);
       line-height: var(--leading-research-control);
@@ -1286,6 +1320,7 @@ const payload = researchItems.map((item, index) => {
     const fadeInMs = reduceMotion ? 0 : 270;
 
     let current = -1;
+    let multi = false;
     let screenIndex = 0;
     let innerOpen = false;
     let audioInner = false;
@@ -1862,7 +1897,41 @@ const payload = researchItems.map((item, index) => {
     stage.prepend(before);
     stage.append(after);
     const track = [before, ...pages, after];
-    intro.scrollIntoView({ behavior: 'instant' });
+    // Keep the position local to this history entry, including a tab reload.
+    history.scrollRestoration = 'manual';
+    const saved = history.state?.research;
+    const restored = projects.findIndex(project => project.coverSrc === saved?.cover);
+    // Safari's large viewport can still exclude the status and address bars.
+    // Use the physical screen extent only in full-width portrait iPhone windows.
+    function sizePhoneFeed() {
+      const portraitPhone = CSS.supports('-webkit-touch-callout', 'none')
+        && innerWidth <= 768 && innerWidth === screen.width && innerHeight > innerWidth;
+      if (portraitPhone) stage.style.setProperty('--rf-screen', screen.height + 'px');
+      else stage.style.removeProperty('--rf-screen');
+    }
+    sizePhoneFeed();
+    window.addEventListener('resize', sizePhoneFeed);
+    let feedHeight = stage.clientHeight;
+
+    function rememberPosition() {
+      if (multi) return;
+      const research = {
+        cover: projects[current]?.coverSrc ?? null,
+        screen: innerOpen && !audioInner ? screenIndex : null,
+      };
+      try {
+        history.replaceState({ ...history.state, research }, '');
+      } catch {
+        // Safari may throttle history writes during rapid swipes.
+      }
+    }
+
+    function alignFeed(index = current) {
+      if (multi || !stage.clientHeight) return;
+      feedHeight = stage.clientHeight;
+      stage.scrollTop = pages[index + 1].offsetTop;
+    }
+    alignFeed(restored);
 
     // Measure each tag at its drifting origin, excluding the pointer offset.
     const bubbles = Array.from(intro.querySelectorAll('.rf-tag'), el => ({
@@ -1953,7 +2022,6 @@ const payload = researchItems.map((item, index) => {
     const mode = document.querySelector('.rf-mode');
     const burger = mode.querySelector('.rf-mode__burger');
     const choices = mode.querySelector('#rf-views');
-    let multi = false;
 
     function showChoices(open) {
       choices.hidden = !open;
@@ -1973,7 +2041,8 @@ const payload = researchItems.map((item, index) => {
         slides.forEach(slide => syncMedia(slide, false));
       } else {
         slides.forEach((slide, i) => syncMedia(slide, i === current));
-        pages[current + 1].scrollIntoView({ behavior: 'instant' });
+        alignFeed();
+        rememberPosition();
         info.hidden = current < 0;
         syncInfo();
         syncFeed();
@@ -1995,8 +2064,10 @@ const payload = researchItems.map((item, index) => {
     function goProject(index) {
       if (multi) return;
       if (busy || innerOpen) return;
-      track[index + 2]?.scrollIntoView({
-        block: 'start',
+      const target = track[index + 2];
+      if (!target) return;
+      stage.scrollTo({
+        top: target.offsetTop,
         behavior: reduceMotion ? 'instant' : 'smooth',
       });
     }
@@ -2027,18 +2098,21 @@ const payload = researchItems.map((item, index) => {
     function syncFeed() {
       if (multi) return;
       if (innerOpen || busy) return;
+      if (!stage.clientHeight) return;
+      if (feedHeight !== stage.clientHeight) alignFeed();
       const height = intro.getBoundingClientRect().height;
-      const position = -stage.getBoundingClientRect().top / height;
+      const position = Math.max(0, Math.min(track.length - 1, stage.scrollTop / height));
       const page = Math.round(position);
       const next = (page - 1 + pages.length) % pages.length - 1;
       // Rebase at the exact snap point, never halfway through a swipe.
       if ((page === 0 || page === track.length - 1) && Math.abs(position - page) * height < 1) {
-        pages[next + 1].scrollIntoView({ behavior: 'instant' });
+        alignFeed(next);
       }
       if (next !== current) {
         syncMedia(slides[current], false);
         applyInfoOpen(false);
         current = next;
+        rememberPosition();
         info.hidden = current < 0;
         syncMedia(slides[current], true);
         syncInfo();
@@ -2050,34 +2124,53 @@ const payload = researchItems.map((item, index) => {
     }
 
     stage.querySelector('.rf-start')?.addEventListener('click', () => goProject(0));
-    window.addEventListener('scroll', syncFeed, { passive: true });
-    window.addEventListener('pageshow', syncFeed);
+    stage.addEventListener('scroll', syncFeed, { passive: true });
+    new ResizeObserver(() => {
+      if (stage.clientHeight !== feedHeight) alignFeed();
+    }).observe(stage);
+    window.addEventListener('pageshow', () => {
+      alignFeed();
+      syncFeed();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) alignFeed();
+    });
 
-    async function goScreen(next) {
-      const screens = currentScreens();
-      const n = screens.length;
-      if (!innerOpen || busy || !n) return;
-      const target = ((next % n) + n) % n;
-      if (target === screenIndex) return;
-      busy = true;
-      const from = innerStage.querySelector('.rf-inner__screen');
-      const incoming = buildInnerScreen(target);
-      if (!incoming) {
-        busy = false;
+    // Keep a second tap (including Close) while the current crossfade finishes.
+    let pendingNav = null;
+    async function navigateInner(direction) {
+      if (!innerOpen) return;
+      if (busy) {
+        if (!nav.hidden) pendingNav = direction;
         return;
       }
-      innerStage.appendChild(incoming);
-      layoutInnerScreen(incoming);
-      incoming.style.zIndex = '3';
-      if (from) from.style.zIndex = '2';
-      await Promise.all([
-        animateOpacity(from, 1, 0, fadeOutMs),
-        animateOpacity(incoming, 0, 1, fadeInMs),
-      ]);
-      if (from) from.remove();
-      screenIndex = target;
-      updateNav();
-      busy = false;
+      if (!direction) return closeInner();
+      const n = currentScreens().length;
+      if (audioInner || n < 2) return;
+      const target = (screenIndex + direction + n) % n;
+      const incoming = buildInnerScreen(target);
+      if (!incoming) return;
+      const from = innerStage.querySelector('.rf-inner__screen');
+      busy = true;
+      try {
+        innerStage.appendChild(incoming);
+        layoutInnerScreen(incoming);
+        incoming.style.zIndex = '3';
+        if (from) from.style.zIndex = '2';
+        await Promise.all([
+          animateOpacity(from, 1, 0, fadeOutMs),
+          animateOpacity(incoming, 0, 1, fadeInMs),
+        ]);
+        if (from) from.remove();
+        screenIndex = target;
+        rememberPosition();
+        updateNav();
+      } finally {
+        busy = false;
+        const queued = pendingNav;
+        pendingNav = null;
+        if (queued !== null) navigateInner(queued);
+      }
     }
 
     async function openInner(options) {
@@ -2089,7 +2182,7 @@ const payload = researchItems.map((item, index) => {
       busy = true;
       closeInfo();
       const cover = slides[current];
-      screenIndex = 0;
+      screenIndex = screens[options?.screen] ? options.screen : 0;
       audioInner = audioMode;
       inner.hidden = false;
       inner.classList.add('is-open');
@@ -2108,6 +2201,7 @@ const payload = researchItems.map((item, index) => {
       await animateOpacity(inner, 0, 1, audioMode ? 0 : fadeInMs);
       if (!multi && !audioMode) syncMedia(cover, false);
       innerOpen = true;
+      rememberPosition();
       nav.hidden = false;
       nav.classList.add('is-open');
       updateNav();
@@ -2149,19 +2243,15 @@ const payload = researchItems.map((item, index) => {
         syncPlayButtons(false);
       }
       innerOpen = false;
+      rememberPosition();
       audioInner = false;
       screenIndex = 0;
       busy = false;
     }
 
     function onIntent(dir) {
-      if (busy) return;
-      if (innerOpen) {
-        if (audioInner) return;
-        goScreen(screenIndex + dir);
-        return;
-      }
-      goProject(current + dir);
+      if (innerOpen) navigateInner(dir);
+      else goProject(current + dir);
     }
 
     slides.forEach(function (slide) {
@@ -2217,10 +2307,7 @@ const payload = researchItems.map((item, index) => {
 
     prevBtn.addEventListener('click', function () { onIntent(-1); });
     nextBtn.addEventListener('click', function () { onIntent(1); });
-    closeBtn.addEventListener('click', function () {
-      if (busy || !innerOpen) return;
-      closeInner();
-    });
+    closeBtn.addEventListener('click', () => navigateInner(0));
 
     window.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -2274,5 +2361,6 @@ const payload = researchItems.map((item, index) => {
 
     layoutCovers();
     syncFeed();
+    if (restored >= 0 && Number.isInteger(saved.screen)) openInner({ screen: saved.screen });
   })();
 </script>
