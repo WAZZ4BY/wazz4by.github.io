@@ -236,18 +236,27 @@ const payload = researchItems.map((item, index) => {
     overflow-anchor: none;
   }
 
-  /* Extend the snap viewport behind Safari's bars. Controls stay in the visible area. */
-  @media (max-width: 768px) {
-    .page-research:not(.rf-multi) .rf-stage {
-      --rf-top: env(safe-area-inset-top, 0px);
-      --rf-bottom: max(0px, var(--rf-screen, 100dvh) - 100dvh - var(--rf-top));
-      top: calc(-1 * var(--rf-top));
-      bottom: calc(-1 * var(--rf-bottom));
-    }
-
-    .page-research:not(.rf-multi) .rf-start {
-      bottom: calc(var(--rf-bottom) + max(2.78dvh, 16px, env(safe-area-inset-bottom)));
-    }
+  /* Safari paints the document behind its transparent bars, but clips fixed scrollers. */
+  html.rf-phone:has(.page-research:not(.rf-multi)) {
+    overflow: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  html.rf-phone:has(body.rf-inner-open:not(.rf-multi)) { overflow: hidden; }
+  html.rf-phone .page-research:not(.rf-multi) .rf-stage {
+    position: relative;
+    overflow: visible;
+    scroll-snap-type: none;
+    --rf-top: min(64px, max(0px, var(--rf-screen) - 100svh));
+    --rf-bottom: max(0px, var(--rf-screen) - 100dvh - var(--rf-top) + 12px);
+  }
+  html.rf-phone .page-research:not(.rf-multi) :is(.rf-intro, .rf-slide) {
+    height: calc(var(--rf-screen) + 12px);
+    scroll-margin-top: calc(-1 * var(--rf-top));
+    scroll-margin-bottom: calc(-1 * var(--rf-bottom));
+  }
+  html.rf-phone .page-research:not(.rf-multi) .rf-start {
+    bottom: calc(var(--rf-bottom) + max(2.78dvh, 16px, env(safe-area-inset-bottom)));
   }
 
   .rf-stage::-webkit-scrollbar { display: none; }
@@ -1903,15 +1912,18 @@ const payload = researchItems.map((item, index) => {
     const restored = projects.findIndex(project => project.coverSrc === saved?.cover);
     // Safari's large viewport can still exclude the status and address bars.
     // Use the physical screen extent only in full-width portrait iPhone windows.
+    let scroller = stage;
     function sizePhoneFeed() {
       const portraitPhone = CSS.supports('-webkit-touch-callout', 'none')
         && innerWidth <= 768 && innerWidth === screen.width && innerHeight > innerWidth;
+      scroller = portraitPhone ? document.documentElement : stage;
+      document.documentElement.classList.toggle('rf-phone', portraitPhone);
       if (portraitPhone) stage.style.setProperty('--rf-screen', screen.height + 'px');
       else stage.style.removeProperty('--rf-screen');
     }
     sizePhoneFeed();
     window.addEventListener('resize', sizePhoneFeed);
-    let feedHeight = stage.clientHeight;
+    let feedHeight = intro.offsetHeight;
 
     function rememberPosition() {
       if (multi) return;
@@ -1926,10 +1938,14 @@ const payload = researchItems.map((item, index) => {
       }
     }
 
+    function snapInset() {
+      return scroller === stage ? 0 : -parseFloat(getComputedStyle(intro).scrollMarginTop) || 0;
+    }
+
     function alignFeed(index = current) {
-      if (multi || !stage.clientHeight) return;
-      feedHeight = stage.clientHeight;
-      stage.scrollTop = pages[index + 1].offsetTop;
+      if (multi || !intro.offsetHeight) return;
+      feedHeight = intro.offsetHeight;
+      scroller.scrollTop = pages[index + 1].offsetTop + snapInset();
     }
     alignFeed(restored);
 
@@ -2066,8 +2082,8 @@ const payload = researchItems.map((item, index) => {
       if (busy || innerOpen) return;
       const target = track[index + 2];
       if (!target) return;
-      stage.scrollTo({
-        top: target.offsetTop,
+      scroller.scrollTo({
+        top: target.offsetTop + snapInset(),
         behavior: reduceMotion ? 'instant' : 'smooth',
       });
     }
@@ -2098,10 +2114,10 @@ const payload = researchItems.map((item, index) => {
     function syncFeed() {
       if (multi) return;
       if (innerOpen || busy) return;
-      if (!stage.clientHeight) return;
-      if (feedHeight !== stage.clientHeight) alignFeed();
+      if (!intro.offsetHeight) return;
+      if (feedHeight !== intro.offsetHeight) alignFeed();
       const height = intro.getBoundingClientRect().height;
-      const position = Math.max(0, Math.min(track.length - 1, stage.scrollTop / height));
+      const position = Math.max(0, Math.min(track.length - 1, (scroller.scrollTop - snapInset()) / height));
       const page = Math.round(position);
       const next = (page - 1 + pages.length) % pages.length - 1;
       // Rebase at the exact snap point, never halfway through a swipe.
@@ -2125,9 +2141,10 @@ const payload = researchItems.map((item, index) => {
 
     stage.querySelector('.rf-start')?.addEventListener('click', () => goProject(0));
     stage.addEventListener('scroll', syncFeed, { passive: true });
+    window.addEventListener('scroll', syncFeed, { passive: true });
     new ResizeObserver(() => {
-      if (stage.clientHeight !== feedHeight) alignFeed();
-    }).observe(stage);
+      if (intro.offsetHeight !== feedHeight) alignFeed();
+    }).observe(intro);
     window.addEventListener('pageshow', () => {
       alignFeed();
       syncFeed();
