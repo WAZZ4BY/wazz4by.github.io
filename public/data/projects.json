@@ -471,11 +471,12 @@
   },
   {
     "id": "bioart-lab-foundation",
-    "title": "Bioart",
-    "shortTitle": "Lab Foundation",
+    "title": "Bioart Lab Foundation",
+    "shortTitle": "Bioart",
     "type": "Identity, Generative, Typeface",
     "year": "2024",
     "sortDate": "2025-01-07",
+    "indexGroup": "concept",
     "description": "",
     "images": [],
     "contentBlocks": [
@@ -584,8 +585,7 @@
         "festival": "Sreda New Design Festival 2025",
         "nomination": "Open Jury — Identity concept"
       }
-    ],
-    "indexGroup": "concept"
+    ]
   },
   {
     "id": "snve-pereodical",
@@ -1860,14 +1860,14 @@
         "nomination": "Identity concept"
       },
       {
-        "place": "Open Jury — Gold",
+        "place": "Gold",
         "festival": "Sreda New Design Festival 2026",
-        "nomination": "Identity concept"
+        "nomination": "Open Jury — Identity concept"
       },
       {
         "place": "Silver",
         "festival": "World Brand Design Awards 26-27",
-        "nomination": "Brand Design Creation"
+        "nomination": "Student Identity: Brand Design Creation"
       }
     ],
     "creditsList": [
