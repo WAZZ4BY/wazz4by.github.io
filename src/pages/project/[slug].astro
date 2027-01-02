@@ -152,17 +152,21 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
 
 <script>
   const tags = document.querySelectorAll<HTMLElement>('.content-block--meta .project-tag, .project-intro .project-tag');
-  const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   let frame = 0;
+  let releaseTimer = 0;
 
   function resetTags() {
+    clearTimeout(releaseTimer);
     cancelAnimationFrame(frame);
     frame = 0;
     tags.forEach(tag => tag.style.removeProperty('--tag-shift'));
   }
 
-  document.addEventListener('pointermove', event => {
-    if (!motion.matches || event.pointerType !== 'mouse') return;
+  function moveTags(event: PointerEvent) {
+    if (!motion.matches || !event.isPrimary) return;
+    const touch = event.pointerType !== 'mouse';
+    clearTimeout(releaseTimer);
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       frame = 0;
@@ -177,12 +181,29 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
           tag.style.removeProperty('--tag-shift');
           return;
         }
-        const force = 5 * (1 - distance / 40) ** 2 / Math.max(20, Math.hypot(dx, dy));
+        if (touch && Math.hypot(dx, dy) < 12) {
+          tag.style.setProperty('--tag-shift', '0px -9px');
+          return;
+        }
+        const force = (touch ? 10 : 5) * (1 - distance / 40) ** 2 / Math.max(20, Math.hypot(dx, dy));
         tag.style.setProperty('--tag-shift', `${dx * force}px ${dy * force}px`);
       });
     });
+  }
+
+  document.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse') moveTags(event);
+  }, { passive: true });
+  document.addEventListener('pointermove', moveTags, { passive: true });
+  document.addEventListener('pointerup', event => {
+    if (event.isPrimary && event.pointerType !== 'mouse') {
+      releaseTimer = window.setTimeout(resetTags, 150);
+    }
   });
-  document.documentElement.addEventListener('pointerleave', resetTags);
+  document.addEventListener('pointercancel', resetTags);
+  document.documentElement.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') resetTags();
+  });
   window.addEventListener('blur', resetTags);
   window.addEventListener('scroll', resetTags, { passive: true });
   motion.addEventListener('change', resetTags);
@@ -307,7 +328,7 @@ const bodyClass = isDarkBg ? 'page-project page-project--dark' : 'page-project';
     margin-top: clamp(-18px, -.94vw, -11px);
   }
 
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) {
     .content-block--meta .project-tag, .project-intro .project-tag {
       translate: var(--tag-shift, 0 0);
       transition: translate .35s cubic-bezier(.2, .75, .3, 1);

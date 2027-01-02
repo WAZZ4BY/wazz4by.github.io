@@ -597,22 +597,13 @@ function rowProps(p: Project) {
       return copy;
     }
 
-    function shufflePick(arr, n) {
-      return shuffle(arr).slice(0, n);
-    }
-
     function pickScatterMedia(items, count) {
-      const videos = items.filter(function (item) { return item.type === 'video' || item.type === 'video-file'; });
-      const images = items.filter(function (item) { return item.type === 'image'; });
-      const picked = [];
-      if (videos.length) {
-        picked.push(shufflePick(videos, 1)[0]);
-      }
-      const imageCount = Math.max(0, count - picked.length);
-      if (imageCount > 0 && images.length) {
-        picked.push.apply(picked, shufflePick(images, Math.min(imageCount, images.length)));
-      }
-      return shuffle(picked);
+      // Only external players need a separate limit. Local clips share image slots.
+      const pool = shuffle(items);
+      const video = pool.find(item => item.type === 'video' || item.type === 'video-file');
+      if (!video) return pool.slice(0, count);
+      const rest = pool.filter(item => item !== video && item.type !== 'video');
+      return shuffle([video, ...rest.slice(0, count - 1)]);
     }
 
     function revealScatterItem(wrap) {
@@ -622,7 +613,14 @@ function rowProps(p: Project) {
     }
 
     function hideScatterItem(wrap) {
-      if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      if (!wrap || !wrap.parentNode) return;
+      wrap.remove();
+      const clip = wrap.querySelector('video');
+      if (clip) {
+        clip.pause();
+        clip.removeAttribute('src');
+        clip.load();
+      }
     }
 
     function fadeOutScatterItem(wrap) {
@@ -685,30 +683,22 @@ function rowProps(p: Project) {
 
     function revealScatterLoop(session) {
       if (!session || session.hiding) return;
-      const idx = session.nextRevealIndex;
-      if (idx >= session.wraps.length) return;
-      if (!session.loaded[idx]) return;
-
-      const wrap = session.wraps[idx];
-      if (wrap && !session.revealed[idx]) {
-        revealScatterItem(wrap);
-        session.revealed[idx] = true;
-      }
-      session.nextRevealIndex++;
-
-      if (session.nextRevealIndex < session.wraps.length) {
-        session.revealTimer = setTimeout(function () {
-          session.revealTimer = null;
-          revealScatterLoop(session);
-        }, SCATTER_STAGGER_MS);
-      }
+      const idx = session.wraps.findIndex((wrap, i) =>
+        wrap && session.loaded[i] && !session.revealed[i]
+      );
+      if (idx < 0) return;
+      revealScatterItem(session.wraps[idx]);
+      session.revealed[idx] = true;
+      session.revealTimer = setTimeout(function () {
+        session.revealTimer = null;
+        revealScatterLoop(session);
+      }, SCATTER_STAGGER_MS);
     }
 
     function onScatterItemLoaded(session, index) {
-      if (!session || session.hiding) return;
+      if (!session || session.hiding || session.loaded[index]) return;
       session.loaded[index] = true;
-      if (session.revealTimer) return;
-      if (index === session.nextRevealIndex) revealScatterLoop(session);
+      if (!session.revealTimer) revealScatterLoop(session);
     }
 
     function extractIframeSrc(raw) {
@@ -752,7 +742,6 @@ function rowProps(p: Project) {
       const count = Math.max(1, n);
       const picked = pickScatterMedia(items, count);
       scatterSession = {
-        nextRevealIndex: 0,
         revealTimer: null,
         hideTimer: null,
         hiding: false,
@@ -782,8 +771,6 @@ function rowProps(p: Project) {
           if (!videoSrc) {
             hideScatterItem(wrap);
             session.wraps[index] = null;
-            session.loaded[index] = true;
-            if (index === session.nextRevealIndex && !session.revealTimer) revealScatterLoop(session);
             return;
           }
           const iframe = document.createElement('iframe');
@@ -797,8 +784,6 @@ function rowProps(p: Project) {
           iframe.addEventListener('error', function () {
             hideScatterItem(wrap);
             session.wraps[index] = null;
-            session.loaded[index] = true;
-            if (index === session.nextRevealIndex && !session.revealTimer) revealScatterLoop(session);
           });
           wrap.appendChild(iframe);
           return;
@@ -809,12 +794,9 @@ function rowProps(p: Project) {
           if (!fileSrc) {
             hideScatterItem(wrap);
             session.wraps[index] = null;
-            session.loaded[index] = true;
-            if (index === session.nextRevealIndex && !session.revealTimer) revealScatterLoop(session);
             return;
           }
           const video = document.createElement('video');
-          video.src = fileSrc;
           video.muted = true;
           video.loop = true;
           video.autoplay = true;
@@ -827,9 +809,8 @@ function rowProps(p: Project) {
           video.addEventListener('error', function () {
             hideScatterItem(wrap);
             session.wraps[index] = null;
-            session.loaded[index] = true;
-            if (index === session.nextRevealIndex && !session.revealTimer) revealScatterLoop(session);
           });
+          video.src = fileSrc;
           wrap.appendChild(video);
           return;
         }
@@ -843,8 +824,6 @@ function rowProps(p: Project) {
         img.addEventListener('error', function () {
           hideScatterItem(wrap);
           session.wraps[index] = null;
-          session.loaded[index] = true;
-          if (index === session.nextRevealIndex && !session.revealTimer) revealScatterLoop(session);
         });
         wrap.appendChild(img);
         img.src = resolveImageUrl(item.src);

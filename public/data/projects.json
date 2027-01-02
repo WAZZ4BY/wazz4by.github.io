@@ -1705,6 +1705,7 @@
     "type": "Identity",
     "year": "2026",
     "sortDate": "2026-08-15",
+    "indexGroup": "concept",
     "description": "",
     "images": [],
     "contentBlocks": [
@@ -1857,6 +1858,16 @@
         "place": "Bronze",
         "festival": "G8 2026",
         "nomination": "Identity concept"
+      },
+      {
+        "place": "Open Jury — Gold",
+        "festival": "Sreda New Design Festival 2026",
+        "nomination": "Identity concept"
+      },
+      {
+        "place": "Silver",
+        "festival": "World Brand Design Awards 26-27",
+        "nomination": "Brand Design Creation"
       }
     ],
     "creditsList": [
@@ -1869,12 +1880,11 @@
         "name": "Aleksandr Petukhov",
         "url": "https://www.behance.net/selectamilo"
       }
-    ],
-    "indexGroup": "concept"
+    ]
   },
   {
     "id": "yota-be-different-w-ony",
-    "title": "Yota Be Different W/ ONY",
+    "title": "Yota W/ ONY",
     "shortTitle": "Yota",
     "type": "Identity Refresh",
     "year": "2026",

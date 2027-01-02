@@ -65,6 +65,8 @@ const payload = researchItems.map((item, index) => {
     })),
   };
 });
+const introTitle = 'Research & experiments & other projects';
+const introTags = [['rd', 'R&D'], ['pieces', 'Pieces'], ['anything', 'Anything']];
 ---
 
 <BaseLayout title="Research" variant="inner" hideHeader bodyClass="page-research" themeColor="#000000" mobileThemeColor="">
@@ -83,10 +85,12 @@ const payload = researchItems.map((item, index) => {
 
   <main class="rf-stage" lang="en">
     <section class="rf-intro">
-      <h1>Research &amp; experiments &amp; other projects</h1>
-      <span class="rf-tag rf-tag--rd">R&amp;D</span>
-      <span class="rf-tag rf-tag--pieces">Pieces</span>
-      <span class="rf-tag rf-tag--anything">Anything</span>
+      <h1>{introTitle}</h1>
+      {introTags.map(([kind, label]) => (
+        <span class={`rf-tag rf-tag--${kind}`}>
+          <span class="rf-tag__backdrop" aria-hidden="true" data-title={introTitle}></span>{label}
+        </span>
+      ))}
       {researchItems.length > 0 && (
         <button class="rf-start" type="button" aria-label="Scroll to first project">
           <img src={base + 'images/research-intro/disc.svg'} alt="" />
@@ -226,6 +230,8 @@ const payload = researchItems.map((item, index) => {
 
   /* Keep the neighbouring slides out of Safari's translucent browser bars. */
   .page-research .rf-stage {
+    /* Include the area outside each cover in the backdrop sampled by the controls. */
+    background: #000;
     padding: 0;
     position: fixed;
     inset: 0;
@@ -277,6 +283,7 @@ const payload = researchItems.map((item, index) => {
   }
 
   .rf-intro {
+    container-type: inline-size;
     display: grid;
     place-items: center;
     padding-inline: var(--grid-margin);
@@ -285,8 +292,9 @@ const payload = researchItems.map((item, index) => {
     user-select: none;
   }
 
-  .rf-intro h1 {
+  .rf-intro h1, .rf-tag__backdrop::before {
     margin: 0;
+    width: 100%;
     font: var(--text-research-display);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
@@ -308,33 +316,52 @@ const payload = researchItems.map((item, index) => {
     padding: .4444em .8889em;
     border-radius: 60px;
     color: white;
-    overflow: hidden;
     text-shadow: var(--rf-glow);
-    transform: translate(-50%, -50%);
+    --x: calc(var(--tag-x, 0px) + var(--push-x, 0px));
+    --y: calc(var(--tag-y) + var(--push-y, 0px));
+    --direction: 1;
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
     pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    background: #4d4d4d;
   }
 
-  /* Keep the blur edge outside the rounded clip. */
-  .rf-tag::before {
-    content: "";
+  /* Keep the blurred heading stationary inside each moving clip, even when
+     the browser composites the animated tags separately from the heading. */
+  .rf-tag__backdrop {
     position: absolute;
-    inset: -3px;
     z-index: -1;
-    background: var(--rf-active);
+    width: 100cqw;
+    left: calc(50% - var(--x));
+    top: calc(50% - var(--y));
+    transform: translate(-50%, -50%);
+    text-shadow: none;
+    color: rgb(248 250 242 / 55%);
+    filter: var(--rf-glass);
+    --direction: -1;
+    animation: inherit;
+  }
+
+  .rf-tag__backdrop::before {
+    display: block;
+    content: attr(data-title);
+  }
+
+  .rf-start, .rf-mode__burger, .rf-blur {
     -webkit-backdrop-filter: var(--rf-glass);
     backdrop-filter: var(--rf-glass);
   }
 
-  .rf-tag--rd { margin-top: 1.333em; }
-  .rf-tag--pieces { margin: 2.333em 0 0 2.389em; }
-  .rf-tag--anything { margin: -1em 0 0 -9.056em; }
+  .rf-tag--rd { --tag-y: 1.333em; }
+  .rf-tag--pieces { --tag-y: 2.333em; --tag-x: 2.389em; }
+  .rf-tag--anything { --tag-y: -1em; --tag-x: -9.056em; }
 
-  /* Separate the slow drift from the hover offset so neither restarts the other. */
   @keyframes rf-drift {
-    0%, 100% { translate: -.45em .2em; }
-    28% { translate: .15em -.55em; }
-    55% { translate: .65em -.1em; }
-    80% { translate: .05em .5em; }
+    0%, 100% { translate: calc(-.45em * var(--direction)) calc(.2em * var(--direction)); }
+    28% { translate: calc(.15em * var(--direction)) calc(-.55em * var(--direction)); }
+    55% { translate: calc(.65em * var(--direction)) calc(-.1em * var(--direction)); }
+    80% { translate: calc(.05em * var(--direction)) calc(.5em * var(--direction)); }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -351,9 +378,9 @@ const payload = researchItems.map((item, index) => {
     left: calc(50% - 25px);
     width: 50px;
     height: 50px;
+    border-radius: 50%;
     background: transparent;
     border: 0;
-    border-radius: 50%;
     cursor: pointer;
     display: grid;
     place-items: center;
@@ -367,11 +394,11 @@ const payload = researchItems.map((item, index) => {
   }
 
   @media (max-width: 768px) {
-    .rf-intro h1 { font-size: var(--size-research-display-mobile); }
+    .rf-intro h1, .rf-tag__backdrop::before { font-size: var(--size-research-display-mobile); }
     .rf-tag { font-size: var(--size-research-tag-mobile); }
-    .rf-tag--anything { margin: -4.5em 0 0 -5em; }
-    .rf-tag--rd { margin: 4.1em 0 0 1em; }
-    .rf-tag--pieces { margin: 5.2em 0 0 3.8em; }
+    .rf-tag--anything { --tag-y: -4.5em; --tag-x: -5em; }
+    .rf-tag--rd { --tag-y: 4.1em; --tag-x: 1em; }
+    .rf-tag--pieces { --tag-y: 5.2em; --tag-x: 3.8em; }
   }
 
   .rf-inner {
@@ -834,8 +861,6 @@ const payload = researchItems.map((item, index) => {
     border-radius: 60px;
     background: var(--rf-idle);
     color: rgb(255 255 255 / 50%);
-    -webkit-backdrop-filter: var(--rf-glass);
-    backdrop-filter: var(--rf-glass);
     transition: color .25s, background-color .25s, text-shadow .25s;
   }
 
@@ -896,10 +921,8 @@ const payload = researchItems.map((item, index) => {
     border-radius: 50%;
     cursor: pointer;
     background: transparent;
-    -webkit-backdrop-filter: var(--rf-glass);
-    backdrop-filter: var(--rf-glass);
   }
-  .rf-mode__burger img { grid-area: 1 / 1; transition: opacity .25s; }
+  .rf-mode__burger img { grid-area: 1 / 1; transition: opacity .1s; }
   .rf-mode__burger[aria-expanded=false]:not(:hover) img:first-child { opacity: .333; }
   .rf-mode__burger[aria-expanded=false]:not(:hover) img:not(:first-child) { opacity: .5; }
 
@@ -982,7 +1005,8 @@ const payload = researchItems.map((item, index) => {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    #rf-views, .rf-multi .rf-stage { animation: rf-appear .4s ease-out; }
+    /* Keep #rf-views opaque so its buttons sample the cover from the first frame. */
+    .rf-multi .rf-stage { animation: rf-appear .4s ease-out; }
   }
 
   @keyframes rf-appear { from { opacity: 0; } }
@@ -1975,7 +1999,8 @@ const payload = researchItems.map((item, index) => {
           b.y = b.targetY;
           b.kickX = b.kickY = 0;
         }
-        b.el.style.transform = `translate(-50%, -50%) translate(${b.x}px, ${b.y}px)`;
+        b.el.style.setProperty('--push-x', b.x + 'px');
+        b.el.style.setProperty('--push-y', b.y + 'px');
       }
     }
 
@@ -1994,8 +2019,10 @@ const payload = researchItems.map((item, index) => {
       startBubbles();
     }
 
-    intro.addEventListener('pointermove', event => {
-      if (motion.matches || event.pointerType !== 'mouse') return;
+    function pushBubbles(event) {
+      if (motion.matches || !event.isPrimary) return;
+      const tap = event.type === 'pointerdown';
+      if (tap) previousPointer = undefined;
       const { clientX: x, clientY: y, timeStamp: time } = event;
       const prev = previousPointer;
       previousPointer = { x, y, time };
@@ -2015,6 +2042,14 @@ const payload = researchItems.map((item, index) => {
         b.targetX = rx * push;
         b.targetY = ry * push;
 
+        // Keep a short impulse even if the finger lifts before the next frame.
+        if (tap) {
+          const force = 32 * weight(distance);
+          b.kickX = distance > 6 ? rx / distance * force : 0;
+          b.kickY = distance > 6 ? ry / distance * force : -force;
+          continue;
+        }
+
         // A fast pass can cross a whole tag between two pointer samples.
         const t = Math.max(0, Math.min(1, -(rx * dx + ry * dy) / (dx * dx + dy * dy || 1)));
         const nearX = rx + t * dx;
@@ -2030,7 +2065,15 @@ const payload = researchItems.map((item, index) => {
         }
       }
       startBubbles();
+    }
+    intro.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse') pushBubbles(event);
+    }, { passive: true });
+    intro.addEventListener('pointermove', pushBubbles, { passive: true });
+    intro.addEventListener('pointerup', event => {
+      if (event.pointerType !== 'mouse') releaseBubbles();
     });
+    intro.addEventListener('pointercancel', releaseBubbles);
     intro.addEventListener('pointerleave', releaseBubbles);
     window.addEventListener('blur', releaseBubbles);
     motion.addEventListener('change', releaseBubbles);
@@ -2044,17 +2087,33 @@ const payload = researchItems.map((item, index) => {
       burger.setAttribute('aria-expanded', String(open));
     }
 
+    const videoCovers = slides.filter(slide => slide.querySelector('video'));
+    const gridObserver = new IntersectionObserver(entries => {
+      if (!multi || innerOpen || document.hidden) return;
+      for (const entry of entries) syncMedia(entry.target, entry.isIntersecting);
+    }, { root: stage });
+
+    function syncGridVideos() {
+      gridObserver.disconnect();
+      if (!multi) return;
+      for (const slide of videoCovers) {
+        if (innerOpen || document.hidden) syncMedia(slide, false);
+        else gridObserver.observe(slide);
+      }
+    }
+
     function setMulti(enabled) {
       if (multi === enabled || busy || innerOpen) return;
       multi = enabled;
       applyInfoOpen(false);
       document.body.classList.toggle('rf-multi', multi);
+      syncGridVideos();
       choices.querySelectorAll('button').forEach(button => {
         button.setAttribute('aria-pressed', String((button.dataset.view === 'multi') === multi));
       });
       if (multi) {
         stage.scrollTop = 0;
-        slides.forEach(slide => syncMedia(slide, false));
+        if (slides[current]?.dataset.kind === 'audio') syncMedia(slides[current], false);
       } else {
         slides.forEach((slide, i) => syncMedia(slide, i === current));
         alignFeed();
@@ -2150,7 +2209,8 @@ const payload = researchItems.map((item, index) => {
       syncFeed();
     });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) alignFeed();
+      if (multi) syncGridVideos();
+      else if (!document.hidden) alignFeed();
     });
 
     // Keep a second tap (including Close) while the current crossfade finishes.
@@ -2218,6 +2278,7 @@ const payload = researchItems.map((item, index) => {
       await animateOpacity(inner, 0, 1, audioMode ? 0 : fadeInMs);
       if (!multi && !audioMode) syncMedia(cover, false);
       innerOpen = true;
+      if (multi) syncGridVideos();
       rememberPosition();
       nav.hidden = false;
       nav.classList.add('is-open');
@@ -2260,6 +2321,7 @@ const payload = researchItems.map((item, index) => {
         syncPlayButtons(false);
       }
       innerOpen = false;
+      if (multi) syncGridVideos();
       rememberPosition();
       audioInner = false;
       screenIndex = 0;
